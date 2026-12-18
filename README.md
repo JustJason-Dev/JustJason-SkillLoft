@@ -1,2 +1,0 @@
-# Public activity packs
-Educators can use Share / export > Download hosted pack + link to generate an activity pack and matching URL. Upload the downloaded JSON into this folder exactly as named, commit it and wait for GitHub Pages deployment. Never upload names, school records, student photos or private information. Files in a public GitHub repository are public, including questions, answers and embedded images. No automatic uploads are performed.
