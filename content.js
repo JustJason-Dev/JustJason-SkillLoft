@@ -1,7 +1,8 @@
-/* SkillLoft default learning library v0.3. Original, locally stored practice content. */
-const LEVELS=['Beginner','Intermediate','Advanced'];
+/* SkillLoft default learning library v0.4. Original, locally stored practice content. */
+const LEVELS=['Beginner','Intermediate','Advanced','Expert','Master'];
 const ADDITIONAL_TOPICS=['Literacy & language','Reading comprehension','Money & shopping','Time & calendar','Health & hygiene','Home & household','Food & cooking','Safety & emergencies','Travel & transportation','Communication','Self-advocacy & boundaries','Emotional wellbeing','Digital literacy','Science & nature','School & learning','Recreation & leisure'];
 const levelOf=a=>LEVELS.includes(a?.difficulty)?a.difficulty:'Unspecified';
+const levelLabel=level=>LEVELS.includes(level)?(LEVELS.indexOf(level)+1)+'/'+LEVELS.length+' · '+level:'Unspecified';
 const topicOf=a=>String(a?.category||'Other').trim()||'Other';
 function expandedSamples(){
  const out=[];
@@ -199,7 +200,7 @@ function expandedSamples(){
  quiz(t,'Balance a recreation budget and plan',A,'💳',[['You have $20 and tickets cost $12 plus $4 travel. What remains?','$4','$8','$16'],['An activity runs from 1 to 2:30 pm and you need to leave at 2. What can you do?','Ask whether leaving early is possible','Assume it will end early','Ignore your other plan'],['A venue is unfamiliar. What helps you prepare?','Check access, schedule and travel information','Assume everything matches another venue','Choose based on a logo alone'],['A friend does not want to join. What can you do?','Respect their decision and consider another plan','Keep demanding they attend','Refuse to accept their answer']]);
  return out;
 }
-function defaultLibrary(){return [...samples(),...extraSamples()].map(a=>({...a,difficulty:legacyLevel(a)})).concat(expandedSamples());}
+function defaultLibrary(){return [...samples(),...extraSamples()].map(a=>({...a,difficulty:legacyLevel(a)})).concat(expandedSamples(),higherLevelSamples());}
 function legacyLevel(a){if(['scenario','conversation','shopping','money','clock','object','calendar','difference'].includes(a.type))return 'Intermediate';return 'Beginner';}
 function mergeDefaults(existing,defaultsToAdd=defaultLibrary()){const seen=new Set(existing.map(a=>a.type+'\u0000'+a.title.trim().toLowerCase()));const added=[];for(const a of defaultsToAdd){const key=a.type+'\u0000'+a.title.trim().toLowerCase();if(!seen.has(key)){added.push(a);seen.add(key);}}return {items:[...existing,...added],added};}
 
@@ -212,4 +213,292 @@ function upgradeLibrary(existing){
   return known?{...a,difficulty:known.difficulty}:a;
  });
  return mergeDefaults(labeled,defaults);
+}
+
+// Upper ranks use progressively harder reasoning, not simply a different label.
+// All examples are fictional and editable; all questions stand alone.
+function higherLevelSamples(){
+ const out=[], E='Expert', M='Master';
+ function lesson(topic,title,level,cover,questions){
+  const rows=questions.map(([prompt,correct,...distractors],i)=>{
+   const answers=[correct,...distractors],offset=(i*3+title.length)%answers.length;
+   const ordered=answers.slice(offset).concat(answers.slice(0,offset));
+   return q(prompt,ordered,ordered.indexOf(correct));
+  });
+  out.push({...sample(title,'choice',topic,level==='Expert'?'Compare information, apply rules and reason through multi-step situations.':'Integrate several constraints, evaluate alternatives and solve complex situations.',cover,rows),difficulty:level});
+ }
+ let t='Community skills';
+ lesson(t,'Compare community services',E,'🏙️',[
+ ['A library opens at 10, a parcel office closes at 11, and both trips take 15 minutes. It is 9:50. Which order allows both visits?','Parcel office first, then library','Library first, then parcel office at noon','Wait until noon for both','Visit only the library'],
+ ['A community room costs $18 per hour, including chairs. Another costs $15 per hour plus $12 for chairs. Which is cheaper for 3 hours?','First room ($54)','Second room ($45)','Both cost $54','Second room ($48)'],
+ ['A service requires an appointment and proof of address. You have a utility bill but no appointment. What is missing?','An appointment','Another proof of address only','A new utility bill and no appointment','Nothing is missing'],
+ ['A public event says registration closes Thursday, but the event is Saturday. It is Friday. What should you verify?','Whether late registration or a waitlist exists','Whether the event is Thursday','Whether Saturday is a weekday','Whether registration opens after the event']
+ ]);
+ lesson(t,'Design an accessible community outing',M,'🗺️',[
+ ['Three friends need a step-free entrance, quiet space and a cost under $10 each. Venue A: all features, $8, bus leaves at 4. Venue B: no quiet area, $6. Venue C: all features, $12. Which plan meets every constraint?','Venue A and arrange return before 4','Venue B and ignore quiet space','Venue C and assume a discount','Venue A and plan return after the last bus without alternatives'],
+ ['A hall is booked 1–3 pm. Setup needs 25 min, activity 75 min and cleanup 20 min. Setup can begin on time and all tasks are sequential. How much total buffer exists?','0 minutes','15 minutes','25 minutes','20 minutes'],
+ ['A facility website says a lift works; a notice dated today says it is closed. An attendee needs step-free access. What information should guide the plan?','Confirm current access directly and arrange an alternative if needed','Use the older website because it has more detail','Assume a lift closure affects nobody','Book first and leave access unresolved'],
+ ['A $90 grant buys 12 tickets at $6 each. Transit costs $2 per attendee. All 12 need tickets and transit. What change is necessary?','Find $6 more or reduce a cost without excluding anyone','Spend the remaining $18 on transit','Buy 13 tickets instead','No change; the grant covers $96']
+ ]);
+ t='Independent living';
+ lesson(t,'Organize an independent living budget',E,'🏠',[
+ ['Weekly funds are $120. Groceries cost $47, transport $18 and household supplies $14. How much remains?','$41','$51','$39','$55'],
+ ['Laundry takes 45 min and can run while you tidy for 20 min. Folding takes 15 min after laundry. What is the shortest total time?','60 minutes','80 minutes','45 minutes','65 minutes'],
+ ['A monthly task is due on the 12th. It requires two forms; one takes 3 days to obtain. Which is a good plan?','Request the missing form by the 8th and set a reminder','Start both forms on the 12th','Request it on the 11th','Submit the incomplete forms without checking'],
+ ['You have four meals planned and ingredients for three, with one item missing for the fourth. What helps avoid unnecessary spending?','Compare the missing item with what you already have and plan a substitution','Buy all ingredients again','Skip the ingredient check','Buy every item on sale']
+ ]);
+ lesson(t,'Solve competing home responsibilities',M,'🧾',[
+ ['Budget is $180: required bills $105, transport $25, groceries at least $35, optional outing $20. Which plan meets all required costs and reserves $10?','Pay required costs ($165), reserve $10, postpone outing','Pay all costs plus reserve $10','Reduce groceries to $20 to fund outing','Use $20 for outing before required bills'],
+ ['A delivery window is 2–4 pm and you must be present. Appointment is 3:30–4:15, travel takes 20 min each way. What resolves the conflict?','Reschedule one commitment or arrange an agreed delivery alternative','Leave at 3:10 and assume delivery has arrived','Schedule the delivery for 3:40','Return from the appointment before 4 without changing it'],
+ ['An appliance costs $120 plus $18 delivery. A refurbished equivalent costs $90 plus $25 delivery and has the same warranty. Funds are $130 with $10 reserved. Which fits?','Refurbished, $115 total','New, $120 total','Both fit after delivery','Neither fits'],
+ ['Two people share chores. One can do seated tasks only today, while the other can do lifting. Four tasks include folding, paperwork, moving boxes and taking out a heavy bin. What is the best division?','Assign folding and paperwork to the seated person; distribute lifting by agreement','Assign all tasks to the person who can lift','Assign both lifting tasks to the seated person','Assume both must perform the same tasks regardless of needs']
+ ]);
+ t='Vocational skills';
+ lesson(t,'Coordinate tasks at work',E,'🧰',[
+ ['You have 90 minutes. Task A takes 35 min, B takes 20, C takes 25. A must finish before C, and B is due in 30 min. Which order works?','B, A, C','A, C, B','C, A, B','A, B, C'],
+ ['A stock list calls for 36 items. Six on the shelf are damaged; 18 good items are ready. How many good items are still needed?','18','12','24','6'],
+ ['Two coworkers give different instructions about the same task. What prevents duplicated work?','Confirm the current priority with the responsible supervisor','Complete both versions without checking','Choose based only on which instruction came first','Ask an uninvolved customer to decide'],
+ ['You completed 18 of 24 orders in the morning. Six more orders arrive. How many remain?','12','6','18','30']
+ ]);
+ lesson(t,'Resolve workplace workflow constraints',M,'📊',[
+ ['Order A needs 20 min packing plus 10 min inspection by 11:00; B needs 30 min packing by 11:15; time is 10:30. One person does both. Which schedule works?','Finish A by 11:00, request help or renegotiate B by 11:15','Finish B then A; both meet deadlines','Finish A then B without adjusting deadlines','Inspect A without packing it'],
+ ['Target: 48 correct kits. Team assembled 50, but 4 fail inspection. Each replacement needs 6 min. How much extra assembly time is needed to reach target?','12 minutes','24 minutes','6 minutes','18 minutes'],
+ ['A process change saves 6 min per job but adds a 30 min setup. How many completed jobs first make it strictly faster overall?','6 jobs','5 jobs','4 jobs','3 jobs'],
+ ['A coworker asks you to sign off 12 unchecked items. Signing now meets a deadline but the checklist requires inspection. What response meets quality and communication needs?','Explain the conflict, complete required checks and raise the timing issue','Sign now and check only if asked','Change the checklist without authorization','Mark all items failed without inspecting']
+ ]);
+ t='Functional mathematics';
+ lesson(t,'Applied fractions and percentages',E,'🧮',[
+ ['A $48 item has 25% off. What is the discounted price before tax?','$36','$12','$38','$42'],
+ ['A recipe for 6 uses 3/4 cup of rice. How much for 10 servings at the same ratio?','1 1/4 cups','1 cup','1 1/2 cups','2 cups'],
+ ['A 2.4 m ribbon is divided into 6 equal lengths. How long is each?','40 cm','4 cm','60 cm','24 cm'],
+ ['A class completes 18 of 24 tasks. What percentage is completed?','75%','72%','80%','60%']
+ ]);
+ lesson(t,'Multi-stage mathematical problem solving',M,'📐',[
+ ['A $120 item is discounted 20%, then 10% off the reduced price. What is the final price, before tax?','$86.40','$84.00','$90.00','$96.00'],
+ ['A tank contains 18 L, which is 60% of capacity. It loses 3 L and then gains 8 L. What fraction of capacity is now full?','23/30','23/18','5/30','26/30'],
+ ['Boxes of 8 cost $6 and boxes of 12 cost $8. You need at least 36 items for $26 or less. What option minimizes cost?','Three 12-item boxes ($24)','Five 8-item boxes ($30)','Two 12-item and two 8-item boxes ($28)','Four 8-item boxes ($24)'],
+ ['A map scale is 1 cm = 250 m. Route A is 6.4 cm. Route B is 5.2 cm plus a 400 m detour. Which is shorter and by how much?','Route A by 100 m','Route B by 100 m','Route A by 300 m','Both are the same length']
+ ]);
+ t='Social skills';
+ lesson(t,'Interpret context and social cues',E,'🗣️',[
+ ['A friend replies late and says they were busy. What conclusion is best supported?','They reported being busy; more is unknown','They definitely dislike you','They intended to be hurtful','They will always reply late'],
+ ['Two people want different music volumes in a shared room. Which compromise addresses both needs?','Agree on headphones or a tolerable shared volume','Choose the louder preference automatically','Require one person to leave','Assume quiet means agreement'],
+ ['A colleague gives brief feedback: “Please check the numbers again.” Which reply clarifies the request?','“Which numbers should I review first?”','“I will redo the entire project without asking.”','“You must be angry with me.”','“I have no reason to check.”'],
+ ['Someone declines an invitation but suggests another day. What distinction matters?','They declined this time, not necessarily the relationship','They refused every future invitation','Their reason must be proven','They agreed to the original invitation']
+ ]);
+ lesson(t,'Navigate complex group disagreements',M,'🤝',[
+ ['Four friends plan dinner. One needs quiet, one has a $15 budget, and one cannot arrive until 7. A: quiet, $12, closes 6:30; B: quiet, $14, open until 9; C: loud, $13, open late. Which option should be proposed?','B, after confirming everyone wants it','A, ask the late friend to miss dinner','C, because price outweighs access','B, reserve for an earlier time without checking'],
+ ['A group chat criticizes a person based on a screenshot without context. The person says it is incomplete. What balances fairness and privacy?','Pause judgment, avoid spreading it and invite clarification with consent','Forward the screenshot to obtain more opinions','Treat the screenshot as complete evidence','Demand access to private conversations'],
+ ['One participant says they agree, but later explains they felt pressured. Another wants to keep the existing plan. What next step honors consent?','Reopen the decision and offer genuine alternatives without pressure','Treat prior agreement as irrevocable','Cancel all future plans as punishment','Require the participant to justify private details'],
+ ['Two teammates disagree about a shared promise. Neither recalls exact wording, but both want a workable solution. What is most constructive?','Agree on what each needs now, document the new decision and confirm together','Declare whoever speaks first correct','Vote to punish one person','Ignore the ambiguity and repeat the same promise']
+ ]);
+ t='Literacy & language';
+ lesson(t,'Use language clues and precise wording',E,'📚',[
+ ['“The hall was vacant after the meeting.” Which word best replaces vacant?','Empty','Reserved','Crowded','Private'],
+ ['“The repair was delayed because the part had not arrived.” What is the cause?','The part had not arrived','The repair was delayed','The repair was completed','The part was installed'],
+ ['Which revision removes ambiguity from “Jordan told Sam that they were late”?','Jordan told Sam, “I am late.”','Jordan told Sam they might be late','They were told they were late','Jordan spoke about lateness to Sam'],
+ ['“Even though it rained, the picnic continued.” Which relationship does the phrase show?','Contrast with an expected outcome','A direct cause of cancellation','A sequence of equal events','A comparison of distances']
+ ]);
+ lesson(t,'Analyze tone, inference and argument',M,'📝',[
+ ['“The proposal is affordable, but only if maintenance costs stay low.” Which statement preserves the qualification?','Affordability depends on maintenance costs','The proposal is always affordable','Maintenance is definitely free','The proposal is unaffordable in every case'],
+ ['An article says “Everyone knows this is the best choice” and offers no evidence. Which critique is strongest?','It appeals to assumed agreement without supporting the claim','It proves the choice is best through consensus','It gives precise comparative data','It presents an experimentally verified result'],
+ ['“The new schedule reduced waits at two stations; waits elsewhere were unchanged.” Which summary avoids overgeneralization?','Some stations improved; other stations did not change','The schedule reduced waits everywhere','No stations improved','Every station became slower'],
+ ['A memo says “All requests submitted before noon are reviewed today unless documentation is missing.” A complete request arrives at 11:55. An incomplete one arrives at 10:00. Which inference follows?','The complete early request qualifies; the incomplete one is an exception','Both are guaranteed review today','Neither can be reviewed today','Only the incomplete one qualifies']
+ ]);
+ t='Reading comprehension';
+ lesson(t,'Read schedules and notices carefully',E,'📖',[
+ ['Notice: “Returns are free within 14 days with receipt. Opened items may be exchanged only.” A customer returns an opened item after 8 days with receipt. What is available under this fictional policy?','An exchange','A guaranteed cash refund','No remedy because 8 days passed','A return without receipt'],
+ ['Schedule: workshop 10:15–11:00; lunch 11:30; registration closes at 10:00. If you arrive at 10:05, which statement follows?','You arrive after registration closes but before the workshop','You miss lunch','Registration is still open','The workshop has ended'],
+ ['Message: “Bring either a printed ticket or a digital copy; identification is also required.” Which items satisfy it?','Digital ticket and identification','Printed and digital tickets without ID','Identification only','Printed ticket only'],
+ ['Instructions: “Submit page 1 for all entries. Submit page 2 only if requesting funding.” A person requests no funding. What must they submit?','Page 1','Page 2 only','Both pages','Neither page']
+ ]);
+ lesson(t,'Synthesize information across documents',M,'📑',[
+ ['Booking terms: changes free until 48 hours before event; afterward $10. Email: event moved from Friday 6 pm to Sunday 6 pm. It is Thursday noon. Assuming the terms apply to the new time, what fee applies to a change now?','$0','$10','$20','The fee cannot be determined from the stated assumption'],
+ ['Program A requires age 16+, a reference and application by May 5. Program B requires age 18+ and application by May 10. A 17-year-old has a reference on May 4. Which program meets all listed requirements?','A only','B only','Both','Neither'],
+ ['Memo: available training slots 9 am or 2 pm. Policy: training must finish by 4 pm; session lasts 2 hours. Agenda: a mandatory meeting 9:30–10:15. Which slot meets all requirements?','2 pm','9 am','Both slots','Neither slot'],
+ ['Report: 80 completed surveys; 48 favor option X. Notice: only 50 respondents attended the previous session. Which statement is justified?','60% of completed surveys favor X; we do not know all attendees’ preferences','60% of previous attendees favor X','Exactly 48 previous attendees favor X','All nonrespondents oppose X']
+ ]);
+ t='Money & shopping';
+ lesson(t,'Compare prices and discounts',E,'🛒',[
+ ['A 750 g pack costs $6 and a 500 g pack costs $4.50. Which is cheaper per kilogram?','750 g pack ($8/kg)','500 g pack ($9/kg)','Both cost $8/kg','Both cost $9/kg'],
+ ['A $35 purchase has a $5 coupon and a $4 delivery fee. What is the total before tax?','$34','$30','$39','$26'],
+ ['You have $65. Items cost $18.75, $24.50 and $12.25. How much is left?','$9.50','$10.50','$8.50','$11.50'],
+ ['A store offers 3 for $12 or one for $4.50. If you need exactly three, how much do you save with the offer?','$1.50','$2.50','$0.50','$4.50']
+ ]);
+ lesson(t,'Optimize a shopping plan',M,'💳',[
+ ['You need 8 notebooks. Store A: $3 each plus $5 delivery. Store B: packs of 4 for $13, free delivery above $25. Which is cheapest?','B, $26 total','A, $24 total','A, $29 is cheaper than B','Both total $29'],
+ ['Budget $60; essentials cost $38. You must reserve $10. A 20% coupon applies to a $15 optional item, then $2 delivery. Can you buy it and preserve the reserve?','No, optional cost $14 exceeds the $12 available','Yes, optional item costs $12 including delivery','Yes, $22 remains after essentials for optional spending','No, the item costs $17 after discount'],
+ ['Plan A costs $5 monthly plus $0.20 per use. Plan B costs $9 monthly plus $0.05 per use. At 40 uses, which costs less and by how much?','B by $2','A by $2','B by $4','Both cost $13'],
+ ['List requires at least 9 portions. Pack A: 4 portions for $5, B: 6 for $8. You have $14. Which combination minimizes spending while meeting quantity?','One A plus one B ($13, 10 portions)','Three A ($15, 12 portions)','Two B ($16, 12 portions)','Two A ($10, 8 portions)']
+ ]);
+ t='Time & calendar';
+ lesson(t,'Work backward from deadlines',E,'⏰',[
+ ['An appointment is at 2:10 pm. Travel takes 35 min and check-in 10 min. What is the latest departure?','1:25 pm','1:35 pm','1:45 pm','1:15 pm'],
+ ['A session starts 9:40 and takes 1 h 45 min, including a 10 min break. When does it end?','11:25','11:35','11:15','10:55'],
+ ['A task is due Tuesday at 9 am. You need two work periods: 1 h Monday and 45 min Tuesday. If Tuesday work can start at 8:30, what must change?','Move at least 15 minutes of Tuesday work to Monday','Move all Monday work to Tuesday','Start at 8:45 Tuesday','No change is needed'],
+ ['A train leaves every 25 minutes starting 8:00. What is the first departure after 9:10?','9:15','9:25','9:10','9:05']
+ ]);
+ lesson(t,'Resolve calendar and travel conflicts',M,'📆',[
+ ['Meeting A is 10:00–10:50 across town from meeting B at 11:00. Travel takes 25 min; B can start any time from 11:00 to 11:30 and lasts 40 min. Which is earliest feasible?','11:15–11:55','11:00–11:40','11:10–11:50','11:30–12:10'],
+ ['A venue booking is 9:00–12:00. Setup 20 min, cleanup 25 min and two 55 min sessions separated by 15 min. How much time remains?','10 minutes','20 minutes','15 minutes','0 minutes'],
+ ['A recurring event happens every 14 days starting March 3. Another happens March 10 and every 7 days after. When do they first coincide?','March 17','March 10','March 24','March 31'],
+ ['A project needs approval (2 days), printing (1 day after approval) and delivery (2 days after printing). Deadline is Friday end of day; workdays Monday–Friday. Assuming each stage takes whole workdays, latest start?','Monday','Tuesday','Wednesday','Thursday']
+ ]);
+ t='Health & hygiene';
+ lesson(t,'Organize personal care information',E,'🫧',[
+ ['A clinic notice requests a list of current products and recent changes. You have two lists from different months. What is most useful?','Combine current information and clearly identify dates or uncertainties','Give only the oldest list','Guess which products are current','Omit dates to keep it short'],
+ ['Your personal routine uses separate items for clean and used laundry. A used towel is mistakenly placed with clean items. What helps maintain the system?','Separate it and return it to the used-laundry area','Mark all clean items used forever','Leave it mixed with clean items','Move all dirty items to the clean shelf'],
+ ['A shared space has different personal-care preferences. What is a respectful approach?','Ask each person which supports or products they prefer','Assume everyone wants the same products','Move belongings without asking','Share personal products regardless of preference'],
+ ['An appointment form asks for questions to discuss. You have concerns about a recent change but do not recall the exact date. How should you note it?','Write the approximate date and mark uncertainty','Invent a precise date','Remove the concern','Copy another person’s information']
+ ]);
+ lesson(t,'Plan accessible health-related routines',M,'🗓️',[
+ ['A fictional clinic offers A at 9:00 with no interpreter, B at 11:00 with interpreter and step-free access, C at 2:00 with interpreter but stairs only. A person needs both supports and is free until noon. Which slot fits?','B','A','C','All three'],
+ ['A person wants private appointments and a reminder system. Which design respects both goals?','Use a reminder with a neutral title and let the person choose who can see details','Put all private details on a shared noticeboard','Send appointment details to everyone','Remove the reminder without discussion'],
+ ['Two appointment summaries disagree about the next date. One is marked draft; the other is newer but unsigned. What is the most reliable next step?','Confirm the date directly with the clinic and record the confirmed information','Choose the earlier date randomly','Assume the newer draft is final','Treat both dates as confirmed'],
+ ['A routine includes handwashing, a preferred personal-care task and a timed departure. The person asks to change the order to suit sensory comfort. What plan best respects choice and practical needs?','Work together on an order that preserves necessary hygiene and departure time','Insist the original written order can never change','Remove the person from the planning process','Choose a plan solely on the support worker’s preference']
+ ]);
+ t='Home & household';
+ lesson(t,'Read household labels and schedules',E,'🧺',[
+ ['A storage label says “Maximum load 12 kg.” Three boxes weigh 3.5, 4 and 4.8 kg. Can all fit within the labeled limit?','No, total is 12.3 kg','Yes, total is 11.3 kg','Yes, total is 12 kg','No, total is 14.3 kg'],
+ ['Laundry finishes at 5:15 and drying takes 45 min. Folding takes 10 min. If you begin drying immediately, when is everything done?','6:10','6:00','5:55','6:20'],
+ ['A cleaning checklist has five areas; kitchen and bathroom are shared and already done. Bedroom, hall and lounge remain. If time only allows two tasks, what should you do?','Choose the agreed priorities and identify what remains','Repeat completed areas without checking','Mark all areas done','Ignore the shared agreement'],
+ ['A household stores fragile and heavy items separately; a glass jar is both fragile and heavy. What is the best way to resolve the category overlap?','Use the agreed storage rule that protects the item and supports its weight','Treat it as neither fragile nor heavy','Store it wherever space is smallest','Assume the labels automatically resolve every case']
+ ]);
+ lesson(t,'Optimize household resources',M,'🧹',[
+ ['A washer cycle takes 40 min; dryer 50 min. You have two loads and can run the washer while the dryer runs. If the dryer starts after the first wash, shortest total time?','140 minutes','180 minutes','130 minutes','100 minutes'],
+ ['A shelf has a maximum of 18 kg. Current items total 11.5 kg. A box is 4.2 kg and another is 3.1 kg. What change is needed to add both?','Remove at least 0.8 kg first','Remove 0.3 kg','Add both without removing anything','Remove 1.8 kg minimum'],
+ ['A household has $35 for supplies. Laundry soap is required at $11 and trash bags at $7. Two other choices are a $9 pack that lasts 4 uses and a $16 pack lasting 10 uses. Which provides more uses and fits?','The $16 pack, total $34','The $9 pack, because it gives more uses','Both packs, total $43','No pack fits'],
+ ['Three residents need quiet time 7–8 pm, laundry before 9 and a clean kitchen. Laundry takes 75 min; kitchen 20 min. The noisy washer can run before 7 or after 8, but cannot run after 9. What plan satisfies constraints?','Start laundry by 5:45 pm or arrange another agreed time, clean kitchen separately','Start laundry at 8:00 and finish by 9','Run laundry from 7:00 to 8:15','Start laundry at 6:30 despite the quiet period']
+ ]);
+ t='Food & cooking';
+ lesson(t,'Scale recipes and organize preparation',E,'🥣',[
+ ['A recipe serves 4 and uses 250 g flour. How much flour for 10 servings?','625 g','500 g','750 g','400 g'],
+ ['You need 3/4 cup of an ingredient but have a 1/4 cup measure. How many full measures?','3','2','4','6'],
+ ['One dish needs 20 min preparation and 30 min cooking. Another needs 15 min preparation and can cook for 20 min while the first dish cooks. If both preparations must be completed before either dish cooks, shortest total time?','65 minutes','85 minutes','50 minutes','55 minutes'],
+ ['A recipe asks for 600 mL water. You have 1 L and have already used 250 mL for another recipe. How much remains after both?','150 mL','400 mL','250 mL','350 mL']
+ ]);
+ lesson(t,'Coordinate a meal with multiple constraints',M,'🍽️',[
+ ['A group needs 10 servings, including 2 people who require a separate ingredient-safe option. Main recipe produces 4 servings per batch. Separate recipe makes 2. What plan meets quantity without unused servings?','Two main batches and one separate batch','Three main batches only','One main and three separate batches','Two main batches without the separate option'],
+ ['Recipe A uses the oven 30 min at one temperature, B uses it 25 min at a different temperature. Only one dish can use the oven at a time. Prep both takes 20 min total before baking, and food is needed at 6 pm. Latest start?','4:45 pm','5:05 pm','4:55 pm','5:15 pm'],
+ ['A recipe for 8 requires 500 g of rice. Rice costs $4 per 750 g bag. You need 20 servings and have 200 g left already. How many new bags must you purchase?','2 bags','1 bag','3 bags','4 bags'],
+ ['A guest confirms they avoid a particular ingredient. A packaged sauce has unclear information about it, and a confirmed suitable alternative is available. What meets the guest’s request without guessing?','Use the confirmed suitable option and ask about their preferences','Use the unclear sauce because it is cheaper','Mix both sauces to reduce uncertainty','Assume a small quantity is acceptable']
+ ]);
+ t='Safety & emergencies';
+ lesson(t,'Assess confusing safety notices',E,'⚠️',[
+ ['A route is normally open, but a current notice says the path is closed. A map still shows it. Which source should guide your immediate plan?','The current closure notice; check an alternate route','The older map because it is familiar','The map and notice have equal authority regardless of date','Ignore both if others use the route'],
+ ['An alarm test notice says Tuesday 10–10:10. An alarm sounds Tuesday at 10:20. What is the important distinction?','It is outside the announced test time; follow the posted procedure','It must still be the test','It is before the announced test','The notice proves all alarms that day are tests'],
+ ['A shared emergency plan lists two meeting places, one marked primary, the other backup. The primary is unavailable. What should you consult?','The current plan’s backup instructions','Only the obsolete primary location','A random meeting place without notifying anyone','The primary location regardless of access'],
+ ['A safety label describes two separate hazards and two safeguards. A teammate remembers only one safeguard. What helps avoid misunderstanding?','Review the complete label and applicable procedure together','Assume one safeguard covers both hazards','Remove the label to prevent confusion','Use memory rather than the written instructions']
+ ]);
+ lesson(t,'Evaluate safety communication and plans',M,'🛟',[
+ ['A fictional building plan has Area A closed today. A newer accessible route notice directs people to Area B, while a printed older plan names A. A visitor needs step-free access. What plan uses the relevant information?','Confirm the current accessible route and follow building staff instructions','Use A because the printed plan looks official','Follow whichever route is shorter without checking access','Wait for an old plan to become current'],
+ ['An organization has two contact trees. One is labeled current but missing a contact; the old one has that contact with an unknown number. How should the plan be updated?','Verify the missing contact, record the confirmed details, then communicate the update','Copy the old number as confirmed','Delete both trees without replacement','Circulate both as equally current'],
+ ['A drill review finds that spoken instructions were clear for some people but others did not receive them. Which improvement addresses this finding?','Include agreed accessible visual or alternative communication alongside spoken instructions','Repeat the same wording at the same volume only','Exclude people who missed the instructions','Count attendance as proof everyone received instructions'],
+ ['A practice plan assumes a single helper will always be present. Reviews find that helper is sometimes absent. Which revision addresses the weak assumption?','Identify an agreed backup and rehearse the accessible plan with relevant staff','Keep the plan unchanged and hope the helper arrives','Remove all assigned roles','Choose a backup without informing the person']
+ ]);
+ t='Travel & transportation';
+ lesson(t,'Compare transit routes and fares',E,'🚌',[
+ ['Route A departs 8:10, takes 40 min, fare $3. Route B departs 8:25, takes 20 min, fare $4. You must arrive by 8:50 and want lowest cost. Which route?','A','B','Neither meets arrival time','Both have the same fare'],
+ ['A transfer arrives at 10:12 and the next bus departs 10:24. Walking between stops takes 9 min. How much buffer remains?','3 minutes','12 minutes','9 minutes','21 minutes'],
+ ['A day pass costs $7. Single trips cost $2.25 each. For four trips, how much does the pass save?','$2.00','$1.75','$2.50','$0.75'],
+ ['A route list shows a 15-minute walk, 22-minute bus trip and 8-minute walk. What is total travel time excluding waiting?','45 minutes','37 minutes','53 minutes','30 minutes']
+ ]);
+ lesson(t,'Solve multi-leg travel constraints',M,'🚆',[
+ ['You arrive at a station 9:05. Train A leaves 9:12, costs $8 and arrives 9:50; access to its platform takes 9 min. Train B leaves 9:22, costs $10 and arrives 10:02. Arrival deadline 10:10, budget $12. Which is feasible?','B','A','Both','Neither'],
+ ['A return trip needs 3 bus rides each way. Single ride $1.75, day pass $8, two-ride ticket $3.25. What is the cheapest option for six rides in one day?','One day pass ($8)','Three two-ride tickets ($9.75)','Six single rides ($10.50)','Two two-ride tickets plus singles ($10)'],
+ ['A venue starts at 2:00. Bus reaches stop at 1:37; usual walk takes 15 min, but a current detour adds 12 min. An earlier bus arrives 1:17 and costs the same. Which gives a positive arrival buffer?','Earlier bus, arrival 1:44','Later bus, arrival 1:52','Later bus, arrival 2:04','Both arrive before 2'],
+ ['A trip requires a step-free route and two transfers. Route A has verified step-free access, 5-min transfers, but traveler needs 10 min per transfer. B has verified step-free access and 15-min transfers. C has 20-min transfers but access unknown. Which is best supported?','B','A','C without confirming access','All three equally']
+ ]);
+ t='Communication';
+ lesson(t,'Communicate information accurately',E,'💬',[
+ ['Message: “Meet near the entrance after the session.” Two entrances exist. What clarifying question resolves the uncertainty?','“Which entrance and what time?”','“Should I leave early regardless?”','“Was the session interesting?”','“Can I choose any entrance?”'],
+ ['You must report 12 completed tasks and 3 pending tasks. Which wording keeps the distinction clear?','“12 completed; 3 still pending.”','“15 completed.”','“3 completed and 12 pending.”','“All tasks are basically done.”'],
+ ['Someone asks a question with two parts. You know one answer but need information for the other. Which reply is most accurate?','Answer the known part and say what you need to confirm','Guess both answers','Answer one part as though it covers both','Say neither answer is known'],
+ ['A spoken instruction is difficult to remember. What communication request addresses this?','Ask for the key steps in a written or accessible format','Ask the person to repeat unrelated details','Pretend the steps are clear','Ask to remove every instruction']
+ ]);
+ lesson(t,'Communicate across conflicting needs',M,'📣',[
+ ['A group task needs a decision by 4. Two participants use text; another needs extra processing time and will respond at 3:30. What process includes everyone while meeting the deadline?','Share choices in accessible text now, collect responses and confirm by 4','Decide before the third person can respond','Use only a rapid spoken vote','Delay without notifying the decision owner'],
+ ['A request has two constraints: deliver by Tuesday and use a format the recipient can access. The only ready file is inaccessible; conversion takes until Wednesday. What message responsibly handles the conflict?','Explain both constraints, propose an accessible alternative or revised deadline and ask for confirmation','Send inaccessible file and report complete','Wait until Wednesday without updating anyone','Promise both constraints without a plan'],
+ ['A message intended for a support team contains unnecessary personal details about another person. What should you do before sharing?','Check permission and send only relevant agreed information','Forward the whole message to prevent omission','Replace names but keep all identifying details','Send to a larger group for context'],
+ ['A person says “yes” to a proposed task, then asks a question revealing they misunderstood the timing. What response ensures mutual understanding?','Clarify the timing and invite them to decide again','Treat the first yes as confirmation of every detail','Repeat the question unchanged','Proceed before clarifying because they agreed once']
+ ]);
+ t='Self-advocacy & boundaries';
+ lesson(t,'Identify rights, needs and personal choices',E,'🧡',[
+ ['Someone offers two support options, but neither suits your needs. What is a useful response?','Explain what does not work and ask about another option','Pick one even if inaccessible','Stop communicating your needs','Assume no alternatives can ever exist'],
+ ['You agreed to share an activity result but not your private notes. Someone asks for both. What distinction should you communicate?','Permission covers the result only; notes remain private','Sharing one item automatically includes all records','Notes must be shared because the request is new','The result must also be withdrawn regardless of your wishes'],
+ ['A person asks you to attend an event; you want to go but need a quiet break option. Which request is specific?','Ask whether a quiet space or break is available','Say only that events are difficult','Agree without mentioning your need','Ask everyone else not to attend'],
+ ['A plan you helped create no longer meets your preferences. What can you request?','A review and discussion of changes','Only changes suggested by someone else','No change because the plan was once agreed','A change without telling anyone affected']
+ ]);
+ lesson(t,'Evaluate accommodation options and consent',M,'🛡️',[
+ ['Two arrangements meet a task deadline. A provides accessible instructions but requires disclosing private information to everyone; B provides accessible instructions through a designated contact. Which should you discuss first if privacy matters?','B, with consent and a clear information-sharing agreement','A because public disclosure is faster','Both must disclose equally','Neither can support accessibility'],
+ ['A support provider offers to handle a decision for you. You want help comparing options but want to make the final choice. What request reflects that?','“Help me compare the options, then let me decide.”','“Choose for me without explaining.”','“Never offer any information.”','“Ask someone else to decide privately.”'],
+ ['A plan requires 30 minutes of uninterrupted participation, but you need a 5-minute break and the outcome can be achieved in two blocks. What is a constructive proposal?','Suggest two agreed blocks with a break and confirm the outcome is met','Agree to uninterrupted participation despite your need','Cancel the learning objective without exploring options','Assume any alternative is automatically accepted'],
+ ['A shared group decision affects everyone. A friend pressures you to disclose why a particular option is inaccessible. What balances participation and privacy?','State the access requirement without sharing personal reasons, and propose a workable alternative','Reveal private details to earn permission','Agree to an inaccessible option','Demand the friend disclose their private information first']
+ ]);
+ t='Emotional wellbeing';
+ lesson(t,'Distinguish thoughts, feelings and facts',E,'🌈',[
+ ['A person thinks “I did not receive a reply, so I must have annoyed them.” What is directly known?','No reply has been received','The other person is definitely annoyed','The reason for the delay is known','The relationship has ended'],
+ ['Two situations cause the same feeling but different needs. What can help choose a response?','Reflect on context and what support feels useful','Assume the same feeling always requires one response','Ignore the situation and act automatically','Choose based on someone else’s preference only'],
+ ['You notice a busy environment makes it hard to focus. What is a specific support request?','Ask about a quieter workspace or a break','Say nothing and assume others know','Demand everyone leave immediately','Label all busy environments as impossible for everyone'],
+ ['A friend says they feel excited and nervous about tomorrow. Which interpretation respects their description?','More than one emotion can occur at once','Only one of those emotions can be real','They must choose a different emotion','Their emotions reveal exactly what will happen']
+ ]);
+ lesson(t,'Plan personalized wellbeing supports',M,'🌿',[
+ ['A learner chooses a quiet workspace, but a group project needs collaboration. They prefer written messages and short check-ins. What plan respects both preferences and the group goal?','Use shared writing plus agreed short check-ins and quiet work periods','Require constant group conversation','Remove them from the project without asking','Assume solo work and no communication will satisfy collaboration'],
+ ['A person enjoys music but sometimes finds it overwhelming when tired. Today they ask for silence. What should guide the plan?','Their current stated preference, rather than yesterday’s','Their usual preference regardless of today','A rule that music is always helpful','A vote by everyone else'],
+ ['A scheduled break often overlaps with a valued activity. The person wants both participation and rest. Which approach helps evaluate alternatives?','Discuss moving the break or adjusting participation and try the preferred option','Remove the break permanently','Remove the activity permanently','Keep the conflict and ask them to tolerate it'],
+ ['A journal shows three days of frustration during changing routines, but one similar day was comfortable. What inference is reasonable?','Changes may be relevant; other factors and personal preferences should be explored','Routine changes are the sole proven cause','The comfortable day disproves every pattern','A journal can diagnose the person']
+ ]);
+ t='Digital literacy';
+ lesson(t,'Judge digital information and messages',E,'💻',[
+ ['A message claims to be from a service you use, but asks you to act urgently through an unfamiliar link. What helps verify it independently?','Open the known official service separately and check for the notice','Trust the logo and follow the message link','Reply with account details for verification','Assume all urgent messages are authentic'],
+ ['You receive two articles about the same topic, one dated 2017 and one updated this month. Both are from established sources. What should you evaluate?','Relevance, evidence and update dates of both','Only which headline is shorter','Choose the older article regardless of changes','Assume the newest article is necessarily correct'],
+ ['A shared document needs comments from others but no changes to the original. Which permission fits?','Comment access, if available','Full editing access','Owner access','No access for anyone'],
+ ['You need to find a document named April Budget, edited last Tuesday. Which search uses both clues?','Search for the title and filter by modification date','Search every image on the device','Sort all files by size alone','Search for Tuesday in unrelated messages']
+ ]);
+ lesson(t,'Evaluate complex digital privacy decisions',M,'🔐',[
+ ['A group needs a schedule. One file includes the schedule and private contact details; another contains only the schedule. A broad audience needs view access. Which option minimizes unnecessary exposure?','Share the schedule-only file with appropriate view permissions','Share both files with edit access','Share the full file because it already exists','Share private contacts separately with the same broad audience'],
+ ['Three sources disagree. A primary report lists sample size and methods; a blog quotes it selectively; a post repeats the blog with no link. What is the sound approach?','Read the primary report in context, then compare independent reliable sources','Count three mentions as independent confirmation','Choose whichever has the most reactions','Accept the blog as a full report'],
+ ['A file was updated twice; versions are labeled reviewed Friday, draft Monday and final Tuesday. A colleague says final is missing a required section. What should be checked?','Compare content against requirements and confirm the intended version','Assume final label guarantees completeness','Delete all older versions immediately','Select draft Monday solely because it is older'],
+ ['A task needs a photo of a worksheet, not students. A photo includes recognizable people in the background. What choice better meets the task while protecting privacy?','Retake the worksheet photo without people and share through the agreed channel','Share the original because the worksheet is visible','Add names to identify everyone','Send to a public group for cropping suggestions']
+ ]);
+ t='Science & nature';
+ lesson(t,'Interpret scientific measurements',E,'🔬',[
+ ['Plant A gets 200 mL water, Plant B 100 mL. Both start at 10 cm; after two weeks A is 14 cm and B 12 cm. What is directly observed?','A grew 4 cm, B grew 2 cm','A always grows twice as fast under all conditions','B did not grow','Water is proven to be the only factor'],
+ ['An experiment tests whether light affects growth. Which condition should be kept the same between groups?','Plant type, soil and watering schedule','Light level as well as all other factors','Different soil and plant type','Only the color of the label'],
+ ['Water temperatures are 18, 22, 25 and 19 °C. What is their mean?','21 °C','22 °C','20 °C','23 °C'],
+ ['A material is tested three times. Results are 12, 13 and 29 units. What is a sensible next step?','Repeat the measurement and check possible sources of variation','Discard 29 without checking','Report only 29 as the typical value','Assume the instrument always reads correctly']
+ ]);
+ lesson(t,'Analyze evidence and experimental designs',M,'🧪',[
+ ['Two groups of plants differ in both light and fertilizer. Group A grows more. Which design better isolates light effects?','Use the same fertilizer and vary only light across comparable groups','Vary fertilizer even more between groups','Grow just one plant and compare with memory','Change soil and light at the same time'],
+ ['A study measures average drying time: still air 40 min; moving air 25 min. Moving-air trials also used warmer water. Which conclusion is defensible?','Observed drying was faster, but temperature and air movement are confounded','Air movement alone is proven to explain all 15 minutes','Temperature had no effect because water was used','The measured times contradict each other'],
+ ['A device reads 102, 103, 101 for a reference value of 100. Which description fits?','Readings are close to each other and slightly above the reference','Readings are widely scattered around 100','All readings equal the reference','The mean is below the reference'],
+ ['A garden recorded 12, 15, 18 seedlings one week and 20, 19, 18 the next. What changed in the average?','From 15 to 19, an increase of 4','From 15 to 18, an increase of 3','From 12 to 20, an increase of 8','The averages are equal']
+ ]);
+ t='School & learning';
+ lesson(t,'Plan assignments and evaluate sources',E,'🎓',[
+ ['A project grade weights research 40%, presentation 30%, and reflection 30%. Scores are 80, 90, 70. What weighted result is obtained?','80','82','79','81'],
+ ['Assignment instructions require two sources, a comparison and a one-page summary. You have three sources and a summary, but no comparison. What is missing?','A comparison','One more source','A second summary','Nothing'],
+ ['A teacher provides a model and a rubric; your first draft matches the model but misses a rubric requirement. What guides revision?','Review the rubric and address the missed requirement','Copy the model more exactly without checking requirements','Add unrelated material','Assume the model overrides the rubric'],
+ ['A class presentation is 12 minutes. Introduction and conclusion total 3 minutes, and three main sections should be equal. How long per main section?','3 minutes','4 minutes','2 minutes','5 minutes']
+ ]);
+ lesson(t,'Manage an independent learning project',M,'🗂️',[
+ ['A report needs 45 min research, 60 min drafting after research and 30 min revision after drafting. You have 60 min Monday, 45 min Tuesday, 30 min Wednesday. Which plan uses all time and respects dependencies?','Monday research + 15 min drafting; Tuesday finish draft; Wednesday revise','Monday revise + research; Tuesday draft; Wednesday finish research','Monday draft; Tuesday research; Wednesday revise','Monday research only; Tuesday draft; Wednesday revise'],
+ ['Rubric requires an argument, two supporting examples and a response to a counterargument. Draft has a claim and three examples, but no counterargument. What improves alignment most directly?','Add a counterargument and reasoned response','Add a fourth example only','Repeat the claim','Replace all examples with the counterargument'],
+ ['A dataset shows 9 out of 12 students preferred format A. Another class of 30 students has not been surveyed. Which statement belongs in the report?','75% of the surveyed group preferred A; the other class is unknown','75% of the entire school preferred A','Exactly 9 of the other class preferred A','The unsurveyed class must prefer A'],
+ ['A learner wants to demonstrate understanding through a recorded explanation instead of a live talk. Assessment focuses on clear reasoning and examples. The teacher allows alternative formats with approval. What should the learner propose?','An accessible recording covering the same assessed criteria and request approval','A recording without reasoning or examples','A live talk regardless of access needs','An unapproved alternative that omits the criteria']
+ ]);
+ t='Recreation & leisure';
+ lesson(t,'Compare leisure costs and schedules',E,'🎟️',[
+ ['A class costs $9 per visit or $40 for five visits. How much does the five-visit pass save?','$5','$4','$9','$15'],
+ ['A film begins 6:40 and lasts 1 h 55 min. Travel home takes 30 min. When will you arrive home if you leave immediately?','9:05 pm','8:35 pm','8:55 pm','9:15 pm'],
+ ['A club offers 3 sessions: Monday 5, Wednesday 6, Friday 4. You are available after 5:30 and before 7 on Wednesday only. Which session fits?','Wednesday 6','Monday 5','Friday 4','All three'],
+ ['A group of 5 shares a $45 court rental and each needs a $3 equipment fee. What does each person pay?','$12','$9','$10','$15']
+ ]);
+ lesson(t,'Plan a group outing under constraints',M,'🎭',[
+ ['Four friends have $64 total for tickets and travel. Transport is $6 each. Venue A tickets $10 each, has accessible seating, and quiet area. B $9 each, no quiet area. C $11 each, both features. All need both features. Which fits?','A, exactly $64','B, $60 and all features','C, $68 within budget','Both A and C'],
+ ['A performance ends 8:40 pm. Walk to bus takes 12 min normally but 18 min at crowd time. Last bus 8:55. A friend needs the extra time. Which plan should be discussed?','Arrange an earlier departure with agreement or alternate return transport','Plan to catch the last bus without changes','Assume the walk always takes 12 min','Ask the friend to travel alone regardless of preference'],
+ ['Two friends want a museum (2 hours) and a park (1 hour). Opening hours: museum 11–2; park 9–5. Travel between venues takes 20 min. They are free 10–2. Which order fits?','Park 10–11, travel, museum 11:20–1:20','Museum 10–12, park 12:20–1:20','Museum 12:30–2:30, then park','Park 12–1, museum 1:20–3:20'],
+ ['An annual club membership costs $50 plus $4 per visit. Pay-as-you-go is $9 per visit. Which minimum number of visits makes membership strictly cheaper?','11 visits','10 visits','9 visits','5 visits']
+ ]);
+ return out;
 }

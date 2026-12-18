@@ -25,3 +25,6 @@ body[data-theme="vibrant"] .level-tag[data-level="Advanced"]{color:#6232a1;backg
 #library-more:empty{display:none}
 @media(max-width:760px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.filter-search{grid-template-columns:1fr}.filter-grid{grid-template-columns:1fr}}
+
+body[data-theme="vibrant"] .level-tag[data-level="Expert"]{color:#936000;background:#fff0bf}
+body[data-theme="vibrant"] .level-tag[data-level="Master"]{color:#a02061;background:#ffe0f3}

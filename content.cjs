@@ -37,15 +37,25 @@ for(let i=0;i<run("defaultLibrary().length");i++){
 console.log("PASS: All default activities played to completion.");
 
 assert.equal(Object.keys(counts).length,21);
-for(const [topic,levels] of Object.entries(counts))for(const level of ['Beginner','Intermediate','Advanced'])assert.ok(levels[level]>0,topic+' '+level);
-assert.equal(run("(()=>{let a=samples()[0],b=clone(a);b.id=uid();b.title='Teacher custom';b.rows[0].prompt='My question';let result=upgradeLibrary([a,b]);return result.items[0].id===a.id&&result.items[0].difficulty==='Beginner'&&result.items[1]===b&&result.items.length===175&&mergeDefaults(result.items).added.length===0})()"),true);
-assert.equal(run("(()=>{activities=defaultLibrary();mode='educator';resetLibraryFilters();return filteredActivities().length})()"),174);
+for(const [topic,levels] of Object.entries(counts))for(const level of ['Beginner','Intermediate','Advanced','Expert','Master'])assert.ok(levels[level]>0,topic+' '+level);
+assert.equal(run("(()=>{let a=samples()[0],b=clone(a);b.id=uid();b.title='Teacher custom';b.rows[0].prompt='My question';let result=upgradeLibrary([a,b]);return result.items[0].id===a.id&&result.items[0].difficulty==='Beginner'&&result.items[1]===b&&result.items.length===217&&mergeDefaults(result.items).added.length===0})()"),true);
+assert.equal(run("(()=>{activities=defaultLibrary();mode='educator';resetLibraryFilters();return filteredActivities().length})()"),216);
 assert.equal(run("(()=>{topicFilter='Money & shopping';difficultyFilter='Advanced';return filteredActivities().length})()"),3);
 assert.equal(run("(()=>{search='nonexistent search string';return filteredActivities().length})()"),0);
 assert.equal(run("(()=>{resetLibraryFilters();sortMode='difficulty';let levels=filteredActivities().map(levelOf);return levels.every((x,i)=>!i||LEVELS.indexOf(x)>=LEVELS.indexOf(levels[i-1]))})()"),true);
 assert.equal(run("(()=>{resetLibraryFilters();sortMode='topic';let ts=filteredActivities().map(topicOf);return ts.every((x,i)=>!i||x.localeCompare(ts[i-1])>=0)})()"),true);
 assert.equal(run("(()=>{mode='educator';renderLibrary();return (document.querySelector('#cards').innerHTML.match(/<article class=\"card\">/g)||[]).length})()"),36);
 assert.equal(run("(()=>{shownLimit=72;renderCards();return (document.querySelector('#cards').innerHTML.match(/<article class=\"card\">/g)||[]).length})()"),72);
-assert.equal(run("parsePack(makePack(defaultLibrary())).length"),174);
+assert.equal(run("parsePack(makePack(defaultLibrary())).length"),216);
 assert.equal(run("parsePack(makePack(defaultLibrary())).every(a=>LEVELS.includes(a.difficulty))"),true);
 console.log("PASS: All topic/level combinations, filtering, sorting, incremental rendering, safe upgrade, full library pack roundtrip.");
+
+assert.equal(run("higherLevelSamples().length"),42);
+assert.equal(run("higherLevelSamples().every(a=>a.rows.length===4&&a.rows.every(r=>r.options.length===4&&new Set(r.options.map(o=>o.text)).size===4))"),true);
+assert.equal(run("levelLabel('Expert')"),'4/5 · Expert');
+assert.equal(run("levelLabel('Master')"),'5/5 · Master');
+assert.equal(run("(()=>{resetLibraryFilters();difficultyFilter='Expert';return filteredActivities().length})()"),21);
+assert.equal(run("(()=>{resetLibraryFilters();difficultyFilter='Master';return filteredActivities().length})()"),21);
+assert.equal(run("(()=>{resetLibraryFilters();topicFilter='Money & shopping';difficultyFilter='Master';return filteredActivities().length})()"),1);
+assert.equal(run("(()=>{let old=defaultLibrary().filter(a=>!['Expert','Master'].includes(a.difficulty));old[0].title='Teacher-edited original';let result=upgradeLibrary(old);return old.every((a,i)=>result.items[i]===a)&&result.added.filter(a=>['Expert','Master'].includes(a.difficulty)).length===42&&mergeDefaults(result.items).added.length===0})()"),true);
+console.log("PASS: Expert and Master distinct content, 4-option questions, rank labels, filtering and non-destructive upgrade.");
