@@ -1,10 +1,14 @@
-# SkillLoft v0.5.2
+# SkillLoft v0.5.3
 **Learning without barriers.** A free Kindness.exe project by JustJason Designs, dedicated to Barb. Because kindness is free.
 
 SkillLoft is an installable, local-first educational activity studio for individuals of all abilities, special education teachers, families and support professionals. No accounts, subscriptions, ads, analytics, external database or student roster. Educators create and share activities; learners practice at their own pace.
 
 ## Upgrade an existing GitHub Pages repository
-Extract the v0.5.2 update ZIP and upload its contents to the existing v0.5.1 repository root (where index.html is). Replace index.html, app.js, learning.js, sw.js and README.md (tests/ is optional). For installations older than v0.5.1, use the full package instead. Do not delete or rename the icons or manifest; the corrected SkillLoft app icon, Apple icon and scoped PWA identity remain unchanged. Keep the existing domain, repository path and IndexedDB name skillloft-v1. Back up activities first using Share / export. Wait for Pages deployment and reload while online. On Windows try Ctrl+F5. Do not clear browser data. The service worker cache is versioned and scoped to SkillLoft. Existing installations should retain activities and settings; browser storage eviction can still occur.
+Extract the v0.5.3 update ZIP and upload its contents to the existing v0.5.2 repository root (where index.html is). Replace index.html, style.css, sw.js and README.md. For installations older than v0.5.2, use the full package instead. Do not delete or rename the icons or manifest; the corrected SkillLoft app icon, Apple icon and scoped PWA identity remain unchanged. Keep the existing domain, repository path and IndexedDB name skillloft-v1. Back up activities first using Share / export. Wait for Pages deployment and reload while online. On Windows try Ctrl+F5. Do not clear browser data. The service worker cache is versioned and scoped to SkillLoft. Existing installations should retain activities and settings; browser storage eviction can still occur.
+
+## Dimensional interface (v0.5.3)
+
+Vibrant now uses a rich purple header, soft orange/pink/lilac background lighting, a recessed tab rail, raised color-accented workspace cards, illuminated activity covers, dimensional buttons and tactile learning choices. Panels, input controls, dialogs, progress indicators and the dashboard also use layered surfaces. All effects use local CSS. High-contrast, reduced-stimulation and printed worksheets keep their simpler styles; motion reduction disables the new lift effects. No activity data, profile data, app logic, storage identifiers or PWA assets changed.
 
 ## Interface update (v0.5.1)
 
