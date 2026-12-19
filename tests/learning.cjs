@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const nodes=new Map(),node=()=>({innerHTML:'',textContent:'',dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null},querySelectorAll(){return []},setAttribute(){},focus(){}});
 const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},addEventListener(){},body:node(),documentElement:node()};
 const ctx=vm.createContext({document,window:{addEventListener(){}},console,crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,btoa,atob,location:{href:'https://example.com/skillloft/'},setTimeout:()=>0,clearTimeout:()=>{},confirm:()=>true,URL,Blob});
-vm.runInContext(['demo-pictures.js','activities.js','sharing.js','content.js','learning.js','qr.js','classroom.js','app.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n').split('(async()=>{try{db=await openDB();')[0],ctx);
+vm.runInContext(['demo-pictures.js','activities.js','sharing.js','content.js','learning.js','qr.js','classroom.js','toolkit.js','app.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n').split('(async()=>{try{db=await openDB();')[0],ctx);
 const run=s=>vm.runInContext(s,ctx);
 (async()=>{
  await run(`(async()=>{const data=new Map();read=async k=>data.get(k);write=async(k,v)=>data.set(k,clone(v));activities=defaultLibrary();completedResults=[{activityId:'old',activityTitle:'Legacy',type:'choice',completed:true,attempts:2,successfulResponses:1,totalItems:1,finishedAt:new Date().toISOString()}];await initLearning();})()`);
