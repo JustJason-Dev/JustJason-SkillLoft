@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const nodes=new Map(),node=()=>({innerHTML:'',textContent:'',dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null},setAttribute(){},focus(){}});
 const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},addEventListener(){},body:node(),documentElement:node()};
 const ctx=vm.createContext({document,window:{addEventListener(){}},console,crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,btoa,atob,location:{href:'https://example.com/skillloft/'},setTimeout:()=>0,clearTimeout:()=>{},confirm:()=>true,URL,Blob});
-const files=['demo-pictures.js','activities.js','sharing.js','content.js','app.js'];vm.runInContext(files.map(f=>fs.readFileSync(f,'utf8')).join('\n').split('(async()=>{try{db=await openDB();')[0],ctx);
+const files=['demo-pictures.js','activities.js','sharing.js','content.js','learning.js','app.js'];vm.runInContext(files.map(f=>fs.readFileSync(f,'utf8')).join('\n').split('(async()=>{try{db=await openDB();')[0],ctx);
 const run=s=>vm.runInContext(s,ctx);
 assert.equal(run('Object.keys(TYPES).length'),30);
 const bad=run("extraSamples().map(a=>[a.title,validate(a),validate(normalize(a))]).filter(x=>x[1]||x[2])");assert.equal(bad.length,0,JSON.stringify(bad));

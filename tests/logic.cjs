@@ -3,7 +3,7 @@ const nodes=new Map();const node=()=>({innerHTML:'',textContent:'',dataset:{},st
 const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},addEventListener(){},body:node(),documentElement:node()};
 const ctx=vm.createContext({document,window:{addEventListener(){}},console,crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,btoa,atob,location:{href:"https://example.test/skillloft/"},setTimeout:()=>0,clearTimeout:()=>{},confirm:()=>true,URL,Blob});
 const source=fs.readFileSync('app.js','utf8').split('(async()=>{try{db=await openDB();')[0];
-vm.runInContext(['demo-pictures.js','activities.js','sharing.js','content.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\n'+source,ctx);
+vm.runInContext(['demo-pictures.js','activities.js','sharing.js','content.js','learning.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\n'+source,ctx);
 function run(code){return vm.runInContext(code,ctx)}
 assert.equal(run("samples().length"),6);
 assert.equal(run("samples().every(a=>validate(a)==='')"),true);

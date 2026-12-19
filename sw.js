@@ -1,5 +1,5 @@
-const CACHE='skillloft-0.4.0';
-const SHELL=['./','./index.html','./style.css','./app.js','./content.js','./activities.js','./sharing.js','./demo-pictures.js','./manifest.webmanifest','./icons/skillloft-logo-v3-192.png','./icons/skillloft-logo-v3-512.png','./icons/skillloft-apple-v3.png'];
+const CACHE='skillloft-0.5.0';
+const SHELL=['./','./index.html','./style.css','./app.js','./content.js','./learning.js','./activities.js','./sharing.js','./demo-pictures.js','./manifest.webmanifest','./icons/skillloft-logo-v3-192.png','./icons/skillloft-logo-v3-512.png','./icons/skillloft-apple-v3.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(p=>new Request(p,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('skillloft-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin||!e.request.url.startsWith(self.registration.scope))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&SHELL.some(p=>new URL(p,self.registration.scope).href===e.request.url)){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(async()=>await (await caches.open(CACHE)).match(e.request)||(e.request.mode==='navigate'?await (await caches.open(CACHE)).match('./index.html'):Response.error())));});
