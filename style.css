@@ -327,3 +327,13 @@ body[data-theme=calm] .tile-icon,body[data-theme=contrast] .tile-icon{background
  body[data-theme="vibrant"] .ws-metric:nth-child(3n+2){border-top-color:#8543d1}
  body[data-theme="vibrant"] .ws-metric:nth-child(3n){border-top-color:#d23d8f}
 }
+
+/* Local transfer and classroom tools */
+.class-table-wrap{overflow-x:auto;max-width:100%;border-radius:12px}
+.class-table{border-collapse:collapse;width:100%;min-width:650px;text-align:left}
+.class-table th,.class-table td{padding:12px;border-bottom:1px solid currentColor;vertical-align:middle}
+.class-table thead th{font-size:.85em}
+.class-table td button{min-height:44px}
+.qr-output{display:grid;justify-items:center;gap:12px;margin-top:12px}
+.share-qr{display:block;width:min(100%,360px);height:auto;background:#fff;image-rendering:pixelated;border:1px solid #999;border-radius:8px}
+.qr-download{display:inline-block;padding:12px;text-decoration:underline;color:inherit;font-weight:700}

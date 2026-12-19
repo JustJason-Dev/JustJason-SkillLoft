@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const nodes=new Map(),node=()=>({innerHTML:'',textContent:'',dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null},querySelectorAll(){return []},setAttribute(){},focus(){}});
+const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},addEventListener(){},body:node(),documentElement:node()};
+const ctx=vm.createContext({document,window:{addEventListener(){}},console,crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,btoa,atob,location:{href:'https://example.com/skillloft/'},setTimeout:()=>0,clearTimeout:()=>{},confirm:()=>true,URL,Blob});
+vm.runInContext(['demo-pictures.js','activities.js','sharing.js','content.js','learning.js','qr.js','classroom.js','app.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n').split('(async()=>{try{db=await openDB();')[0],ctx);
+const run=s=>vm.runInContext(s,ctx);
+(async()=>{
+ await run(`(async()=>{const data=new Map();read=async k=>data.get(k);write=async(k,v)=>data.set(k,clone(v));activities=defaultLibrary();await initLearning();})()`);
+ run(`const origin=activeProfile(),a=activities.find(x=>x.type==='choice'),path={id:uid(),title:'Share path',description:'',sequential:true,threshold:0,steps:[{id:uid(),activityId:a.id}]};workspace.paths.push(path);origin.assigned.push(path.id);const pack=pathPack(path),received=parsePathPack(pack);const learner=makeProfile('Test alias');workspace.profiles.push(learner);activities.push(...received.items);workspace.paths.push(received.path);learner.assigned.push(received.path.id);workspace.activeId=learner.id;mode='learner';syncProfileSettings();`);
+ await run(`(async()=>{start(received.items[0],{pathId:received.path.id,stepId:received.path.steps[0].id});while(!play.complete){answer(correctIndex());next();}await pendingCompletion;})()`);
+ assert.equal(run('play.resultRecord.id'),run('learner.records[0].id'));
+ assert.equal(run('play.resultRecord.activityId'),run('a.id'));
+ run("const transfer=resultPack([play.resultRecord]);const parsed=parseClassResults(transfer);mode='educator';syncProfileSettings();"); 
+ assert.equal(run('transfer.version'),2);assert.equal(run('parsed.alias'),'Test alias');assert.ok(run('parsed.records[0].scoredItems>0'));
+ // Simulate import into different device (remove source learner from local storage).
+ run('workspace.profiles=workspace.profiles.filter(p=>p.id!==learner.id);workspace.activeId=origin.id;');
+ await run("mergeClassResults(parsed,'')");
+ assert.equal(run('origin.records.length'),0);assert.equal(run('receivedResults.length'),1);
+ await run('mergeClassResults(parsed,origin.id)');await run('mergeClassResults(parsed,origin.id)');
+ assert.equal(run('origin.records.length'),1);assert.equal(run('receivedResults.length'),1);
+ assert.equal(run('pathStatus(path,origin).complete'),true);
+ assert.equal(run('receivedResults[0].mappedProfileId'),run('origin.id'));
+ run("const restored=restoreProfileBackup(profileBackup(origin));");
+ assert.ok(run('restored.p.id!==origin.id && restored.paths.length===origin.assigned.length && restored.p.records.length===1'));
+ assert.ok(run('restored.paths.some(x=>x.id===restored.p.records[0].pathId&&x.steps.some(s=>s.id===restored.p.records[0].pathStepId&&s.activityId===restored.p.records[0].localActivityId))'));
+ assert.ok(run('restored.paths.some(x=>pathStatus(x,restored.p).complete)'));
+ assert.equal(run('parseClassResults({format:"skillloft-results",version:1,results:[play.resultRecord]}).records.length'),1);
+ assert.throws(()=>run("parseClassResults({format:'skillloft-results',version:2,results:[{...play.resultRecord,attempts:-1}]})"));
+ run('classDashboard()');assert.ok(run("screen.innerHTML.includes('Classroom dashboard')&&screen.innerHTML.includes('Independent first attempt')"));
+ run('const qr=qrMatrix("https://example.com/skillloft/#file=packs/test.json");');assert.ok(run('qr.length>=21&&qr.length===qr[0].length'));
+ assert.throws(()=>run("qrMatrix('x'.repeat(2954))"));
+ run("const assignment=makePack([a],true,'Test','stable-id');");assert.equal(run('assignment.assignment.id'),'stable-id');
+ console.log('PASS: learner completion, rich result transfer, explicit matching, duplicate suppression, path provenance, backup remapping, classroom dashboard, QR matrix and size guard.');
+})().catch(e=>{console.error(e);process.exit(1)});
